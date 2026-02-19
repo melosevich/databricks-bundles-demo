@@ -1,0 +1,69 @@
+bundle:
+  name: my_dab_example
+
+artifacts:
+  my_package:
+    type: whl
+    path: .
+    build: python3 -m build
+
+include:
+  - resources/jobs/*.yml
+  - resources/pipelines/*.yml
+  - resources/sql/*.yml
+
+variables:
+  catalog:
+    description: Unity Catalog name
+    default: main
+  schema:
+    description: Schema (database) name
+    default: my_schema
+  s3_bucket:
+    description: S3 bucket for raw CSV data
+    default: my-raw-data-bucket
+  spark_version:
+    description: Databricks Runtime version
+    default: 15.4.x-scala2.12
+  node_type_id:
+    description: EC2 instance type for job clusters
+    default: m5d.large
+
+targets:
+  dev:
+    mode: development
+    default: true
+    workspace:
+      root_path: /Workspace/Shared/.bundle/${bundle.name}/${bundle.target}
+    variables:
+      catalog: dev_catalog
+      schema: dev_schema
+      s3_bucket: melosevich-raw-dev
+
+  staging:
+    mode: production
+    run_as:
+      service_principal_name: staging-service-principal  # replace with real SP name
+    workspace:
+      root_path: /Workspace/Shared/.bundle/${bundle.name}/${bundle.target}
+    variables:
+      catalog: staging_catalog          # replace with real catalog
+      schema: staging_schema            # replace with real schema
+      s3_bucket: my-raw-data-bucket-staging   # replace with real bucket
+      node_type_id: m5d.xlarge
+
+  prod:
+    mode: production
+    run_as:
+      service_principal_name: prod-service-principal  # replace with real SP name
+    workspace:
+      root_path: /Workspace/Shared/.bundle/${bundle.name}/${bundle.target}
+    variables:
+      catalog: prod_catalog             # replace with real catalog
+      schema: prod_schema               # replace with real schema
+      s3_bucket: my-raw-data-bucket-prod      # replace with real bucket
+      spark_version: 15.4.x-scala2.12
+      node_type_id: m5d.2xlarge
+    permissions:
+      - group_name: data-engineers
+        level: CAN_MANAGE

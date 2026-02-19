@@ -1,0 +1,38 @@
+resources:
+  jobs:
+    ingestion_job:
+      name: ${bundle.target}-ingestion-job
+
+      schedule:
+        quartz_cron_expression: "0 0 2 * * ?"
+        timezone_id: UTC
+
+      job_clusters:
+        - job_cluster_key: ingestion_cluster
+          new_cluster:
+            spark_version: ${var.spark_version}
+            node_type_id: ${var.node_type_id}
+            num_workers: 2
+            aws_attributes:
+              availability: SPOT_WITH_FALLBACK
+              spot_bid_price_percent: 100
+            spark_conf:
+              spark.databricks.delta.preview.enabled: "true"
+
+      tasks:
+        - task_key: autoloader_ingest
+          job_cluster_key: ingestion_cluster
+          python_wheel_task:
+            package_name: my_package
+            entry_point: ingest
+            named_parameters:
+              source_path: s3://${var.s3_bucket}/
+              catalog: ${var.catalog}
+              schema: ${var.schema}
+              checkpoint_base: s3://${var.s3_bucket}/checkpoints/
+          libraries:
+            - whl: ../../dist/*.whl
+
+      tags:
+        team: data-engineering
+        bundle_target: ${bundle.target}

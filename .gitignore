@@ -1,0 +1,38 @@
+# Databricks Asset Bundles — local CLI state (never commit)
+.databricks/
+
+# Python build artifacts
+dist/
+build/
+*.egg-info/
+__pycache__/
+*.py[cod]
+*.pyo
+.eggs/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Credentials and secrets (never commit)
+.env
+.env.*
+*.pem
+*.key
+.databrickscfg
+
+# Test and coverage output
+.pytest_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# macOS
+.DS_Store

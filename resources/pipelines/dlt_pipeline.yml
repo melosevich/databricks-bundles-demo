@@ -1,0 +1,34 @@
+resources:
+  pipelines:
+    dlt_medallion_pipeline:
+      name: ${bundle.target}-dlt-medallion-pipeline
+
+      catalog: ${var.catalog}
+      target: ${var.schema}
+
+      libraries:
+        - notebook:
+            path: ../../pipelines/dlt_pipeline.py
+
+      configuration:
+        s3_bucket: ${var.s3_bucket}
+        source_path: s3://${var.s3_bucket}/
+        catalog: ${var.catalog}
+        schema: ${var.schema}
+        bronze_table: bronze_users
+        silver_table: silver_users
+        gold_daily_table: gold_daily_registrations
+        gold_subscription_table: gold_subscription_metrics
+
+      continuous: false
+      photon: true
+      channel: CURRENT
+
+      clusters:
+        - label: default
+          aws_attributes:
+            availability: SPOT_WITH_FALLBACK
+
+      filters:
+        include:
+          - ${var.catalog}.${var.schema}.*

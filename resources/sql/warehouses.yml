@@ -1,0 +1,17 @@
+resources:
+  sql_warehouses:
+    reporting_warehouse:
+      name: ${bundle.target}-reporting-warehouse
+      warehouse_type: PRO
+      enable_serverless_compute: true
+      cluster_size: Small
+      min_num_clusters: 1
+      max_num_clusters: 3
+      auto_stop_mins: 30
+      spot_instance_policy: COST_OPTIMIZED
+      tags:
+        custom_tags:
+          - key: team
+            value: data-engineering
+          - key: bundle_target
+            value: ${bundle.target}
